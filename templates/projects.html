@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Projects Portfolio - EduTracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">💻 Student Projects Portfolio</div>
+    <div class="page-subtitle">Capstone, technical laboratory & innovation projects (projects.csv)</div>
+  </div>
+  {% if session.get('role') == 'lecturer' %}
+  <div>
+    <button type="button" class="btn btn-primary" onclick="openModal('addProjectModal')">
+      + Add Student Project
+    </button>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Projects Grid -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px;">
+  {% for p in projects %}
+  <div class="card" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between;">
+    <div>
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+        <span class="badge {% if p.status == 'Completed' %}badge-success{% elif p.status == 'In Progress' %}badge-warning{% else %}badge-navy{% endif %}">
+          {{ p.status }}
+        </span>
+        <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted);">
+          {{ p.student_name }} ({{ p.student_roll }})
+        </span>
+      </div>
+
+      <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--navy-dark); margin-bottom: 8px;">
+        {{ p.project_name }}
+      </h3>
+
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5;">
+        {{ p.description }}
+      </p>
+    </div>
+
+    <div style="border-top: 1px solid var(--border-color); padding-top: 12px; margin-top: 12px; display: flex; justify-content: space-between; align-items: center;">
+      <div style="font-size: 0.78rem; color: var(--teal); font-weight: 600;">
+        🛠️ {{ p.technologies }}
+      </div>
+      {% if session.get('role') == 'lecturer' %}
+      <form action="{{ url_for('delete_project', project_id=p.project_id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Delete this project from projects.csv?');">
+        <button type="submit" class="btn btn-danger btn-sm" title="Delete Project">
+          🗑️
+        </button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}
+  <div class="card" style="grid-column: 1/-1; text-align: center; padding: 40px; color: #94a3b8;">
+    No projects recorded in projects.csv yet.
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Modal: Add Project -->
+{% if session.get('role') == 'lecturer' %}
+<div class="modal-overlay" id="addProjectModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 style="margin: 0; font-size: 1.15rem; color: var(--navy-dark);">+ Add Student Project Record</h3>
+      <button type="button" onclick="closeModal('addProjectModal')" style="background:none;border:none;font-size:1.3rem;cursor:pointer;">×</button>
+    </div>
+    <form action="{{ url_for('add_project') }}" method="POST">
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="projStudent">Select Student *</label>
+          <select id="projStudent" name="student_id" class="form-control" required>
+            {% for st in students %}
+            <option value="{{ st.student_id }}">{{ st.name }} ({{ st.roll_number }} - {{ st.department }})</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="projName">Project Name *</label>
+          <input type="text" id="projName" name="project_name" class="form-control" placeholder="e.g. Smart IoT Traffic Monitor" required>
+        </div>
+
+        <div class="form-group">
+          <label for="projDesc">Description *</label>
+          <textarea id="projDesc" name="description" class="form-control" rows="3" placeholder="Brief abstract of the project..." required></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="projTech">Technologies Used *</label>
+            <input type="text" id="projTech" name="technologies" class="form-control" placeholder="e.g. Python, Flask, OpenCV" required>
+          </div>
+          <div class="form-group">
+            <label for="projStatus">Project Status *</label>
+            <select id="projStatus" name="status" class="form-control" required>
+              <option value="Completed">Completed</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Not Started">Not Started</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('addProjectModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save to projects.csv</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

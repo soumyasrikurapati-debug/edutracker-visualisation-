@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}JSON Export & API - EduTracker DVP System{% endblock %}
+
+{% block page_title %}
+  <span>⚡ JSON Data Operations & API Endpoints</span>
+{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{{ url_for('export_json') }}" class="btn btn-primary btn-sm">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+      <polyline points="7 10 12 15 17 10"></polyline>
+      <line x1="12" y1="15" x2="12" y2="3"></line>
+    </svg>
+    Download edutracker_students.json
+  </a>
+{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; margin-bottom: 24px;">
+  <!-- JSON Viewer Card -->
+  <div class="card" style="margin-bottom: 0;">
+    <div class="card-header">
+      <div>
+        <div class="card-title">{ } Structured JSON Academic Data Export</div>
+        <div class="card-subtitle">Real-time structured JSON generated using Pandas and Flask</div>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button type="button" class="btn btn-secondary btn-sm" id="copyBtn" onclick="copyToClipboard('jsonCodeBox')">
+          📋 Copy to Clipboard
+        </button>
+        <a href="{{ url_for('export_json') }}" class="btn btn-primary btn-sm">
+          📥 Download JSON
+        </a>
+      </div>
+    </div>
+
+    <pre class="code-box" id="jsonCodeBox"><code>{{ formatted_json }}</code></pre>
+  </div>
+
+  <!-- API Endpoints & Info Card -->
+  <div class="card" style="margin-bottom: 0;">
+    <div class="card-header">
+      <div>
+        <div class="card-title">🔌 Live Flask REST APIs</div>
+        <div class="card-subtitle">JSON endpoints for frontend & third-party integrations</div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 16px; font-size: 0.85rem;">
+      <!-- Endpoint 1 -->
+      <div style="padding: 12px; background: #f8fafc; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+          <span class="badge badge-grade-a">GET</span>
+          <a href="{{ url_for('export_json') }}" target="_blank" style="color: var(--primary); font-weight: 600; text-decoration: none;">Test ↗</a>
+        </div>
+        <code style="font-weight: bold; color: var(--text-primary);">/export/json</code>
+        <div style="color: var(--text-muted); margin-top: 4px;">Direct download of structured academic records JSON file.</div>
+      </div>
+
+      <!-- Endpoint 2 -->
+      <div style="padding: 12px; background: #f8fafc; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+          <span class="badge badge-grade-a">GET</span>
+          <a href="{{ url_for('api_students') }}" target="_blank" style="color: var(--primary); font-weight: 600; text-decoration: none;">Test ↗</a>
+        </div>
+        <code style="font-weight: bold; color: var(--text-primary);">/api/students</code>
+        <div style="color: var(--text-muted); margin-top: 4px;">Returns JSON array of student records with optional <code>?dept=...</code> filter.</div>
+      </div>
+
+      <!-- Endpoint 3 -->
+      <div style="padding: 12px; background: #f8fafc; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+          <span class="badge badge-grade-a">GET</span>
+          <a href="{{ url_for('stats') }}" target="_blank" style="color: var(--primary); font-weight: 600; text-decoration: none;">Test ↗</a>
+        </div>
+        <code style="font-weight: bold; color: var(--text-primary);">/api/stats</code>
+        <div style="color: var(--text-muted); margin-top: 4px;">Comprehensive KPI metrics, trend points, and categorical distributions.</div>
+      </div>
+
+      <div style="padding: 12px; background: #eef2ff; border-radius: var(--radius-md); border: 1px solid #c7d2fe; color: var(--primary);">
+        <strong>💡 Pandas Integration:</strong> DataFrames are serialized into JSON using Python's native <code>json</code> and Pandas <code>to_dict(orient="records")</code> ensuring ISO formatting and standard compliance.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

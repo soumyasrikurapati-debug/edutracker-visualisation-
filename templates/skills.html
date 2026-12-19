@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Technical Skills Management - EduTracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">💡 Technical Skills & Proficiency Tracker</div>
+    <div class="page-subtitle">Core competencies across programming, web, cybersecurity & databases (skills.csv)</div>
+  </div>
+  {% if session.get('role') == 'lecturer' %}
+  <div>
+    <button type="button" class="btn btn-primary" onclick="openModal('addSkillModal')">
+      + Add Student Skill
+    </button>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Skills Overview Cards / Required Core Competencies -->
+<div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px;">
+  {% for sk in ['Python', 'Java', 'SQL', 'JavaScript', 'Web Development', 'Cybersecurity', 'Data Structures'] %}
+  <span class="badge badge-teal" style="font-size: 0.85rem; padding: 6px 14px;">
+    ✓ {{ sk }}
+  </span>
+  {% endfor %}
+</div>
+
+<!-- Skills Table with Progress Bars -->
+<div class="card" style="padding: 0; overflow: hidden;">
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Skill Name</th>
+          <th style="min-width: 250px;">Proficiency Level</th>
+          <th>Rating</th>
+          {% if session.get('role') == 'lecturer' %}
+          <th style="text-align: right;">Action</th>
+          {% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in skills %}
+        <tr>
+          <td>
+            <strong>{{ s.student_name }}</strong>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">Roll: {{ s.student_roll }}</div>
+          </td>
+          <td>
+            <strong style="color: var(--navy-dark); font-size: 0.95rem;">{{ s.skill_name }}</strong>
+          </td>
+          <td>
+            <div style="display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700;">
+              <span>Score</span>
+              <span style="color: var(--teal);">{{ s.proficiency_level }}%</span>
+            </div>
+            <div class="progress-container">
+              <div class="progress-bar" style="width: {{ s.proficiency_level }}%;"></div>
+            </div>
+          </td>
+          <td>
+            <span class="badge {% if s.proficiency_level | int >= 90 %}badge-success{% elif s.proficiency_level | int >= 80 %}badge-teal{% elif s.proficiency_level | int >= 70 %}badge-navy{% else %}badge-warning{% endif %}">
+              {% if s.proficiency_level | int >= 90 %}Expert{% elif s.proficiency_level | int >= 80 %}Advanced{% elif s.proficiency_level | int >= 70 %}Intermediate{% else %}Beginner{% endif %}
+            </span>
+          </td>
+          {% if session.get('role') == 'lecturer' %}
+          <td style="text-align: right;">
+            <form action="{{ url_for('delete_skill', skill_id=s.skill_id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Remove skill {{ s.skill_name }} from skills.csv?');">
+              <button type="submit" class="btn btn-danger btn-sm" title="Delete Skill">
+                🗑️ Delete
+              </button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" style="text-align: center; padding: 30px; color: #94a3b8;">
+            No skill records registered in skills.csv yet.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal: Add Skill -->
+{% if session.get('role') == 'lecturer' %}
+<div class="modal-overlay" id="addSkillModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 style="margin: 0; font-size: 1.15rem; color: var(--navy-dark);">+ Add Student Skill Entry</h3>
+      <button type="button" onclick="closeModal('addSkillModal')" style="background:none;border:none;font-size:1.3rem;cursor:pointer;">×</button>
+    </div>
+    <form action="{{ url_for('add_skill') }}" method="POST">
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="skillStudent">Select Student *</label>
+          <select id="skillStudent" name="student_id" class="form-control" required>
+            {% for st in students %}
+            <option value="{{ st.student_id }}">{{ st.name }} ({{ st.roll_number }} - {{ st.department }})</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="selectSkillName">Skill / Technology *</label>
+          <select id="selectSkillName" name="skill_name" class="form-control" required>
+            <option value="Java">Java</option>
+            <option value="Python">Python</option>
+            <option value="SQL">SQL</option>
+            <option value="JavaScript">JavaScript</option>
+            <option value="Web Development">Web Development</option>
+            <option value="Cybersecurity">Cybersecurity</option>
+            <option value="Data Structures">Data Structures</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="skillLevel">Proficiency Percentage (0 - 100%) *</label>
+          <input type="number" id="skillLevel" name="proficiency_level" class="form-control" placeholder="e.g. 85" min="0" max="100" required>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('addSkillModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save to skills.csv</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

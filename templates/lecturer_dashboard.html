@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+
+{% block title %}Lecturer Dashboard - EduTracker (CSV-Based){% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+  <div>
+    <div class="page-title">👨‍🏫 Faculty / Administrator Dashboard</div>
+    <div class="page-subtitle">Permanent CSV Storage · Manage Students, Academic Performance, Skills & Analytics</div>
+  </div>
+  <div style="display: flex; gap: 10px;">
+    <button type="button" class="btn btn-primary" onclick="openModal('addStudentModal')">
+      + Add New Student
+    </button>
+    <a href="{{ url_for('analytics') }}" class="btn btn-navy">
+      📊 View Analytics
+    </a>
+  </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-icon icon-navy">👥</div>
+    <div>
+      <div class="kpi-label">Total Students</div>
+      <div class="kpi-value">{{ summary.total_students }}</div>
+      <div class="kpi-sub">In students.csv</div>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon icon-teal">🎯</div>
+    <div>
+      <div class="kpi-label">Average CGPA</div>
+      <div class="kpi-value" style="color: var(--teal);">{{ summary.avg_cgpa }}</div>
+      <div class="kpi-sub">Scale of 10.0</div>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon icon-amber">🏆</div>
+    <div>
+      <div class="kpi-label">Highest CGPA</div>
+      <div class="kpi-value" style="color: #d97706;">{{ summary.highest_cgpa }}</div>
+      <div class="kpi-sub">Lowest: {{ summary.lowest_cgpa }}</div>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon icon-slate">📅</div>
+    <div>
+      <div class="kpi-label">Average Attendance</div>
+      <div class="kpi-value">{{ summary.avg_attendance }}%</div>
+      <div class="kpi-sub">In academics.csv</div>
+    </div>
+  </div>
+</div>
+
+<!-- Search, Filter & Controls Toolbar -->
+<div class="toolbar">
+  <form method="GET" action="{{ url_for('lecturer_dashboard') }}" style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+    <!-- Search -->
+    <input type="text" name="search" class="search-input" placeholder="Search by Name or Roll No..." value="{{ search_query }}">
+
+    <!-- Dept Filter -->
+    <select name="dept" class="form-control" style="width: auto;" onchange="this.form.submit()">
+      <option value="All" {% if selected_dept == 'All' %}selected{% endif %}>All Departments</option>
+      {% for d in ['CSE', 'ECE', 'IT', 'EEE', 'MECH', 'CIVIL'] %}
+      <option value="{{ d }}" {% if selected_dept == d %}selected{% endif %}>{{ d }}</option>
+      {% endfor %}
+    </select>
+
+    <!-- Min CGPA Filter -->
+    <select name="min_cgpa" class="form-control" style="width: auto;" onchange="this.form.submit()">
+      <option value="" {% if not min_cgpa %}selected{% endif %}>All CGPA Ranges</option>
+      <option value="9.0" {% if min_cgpa == '9.0' %}selected{% endif %}>CGPA &ge; 9.0 (Outstanding)</option>
+      <option value="8.0" {% if min_cgpa == '8.0' %}selected{% endif %}>CGPA &ge; 8.0 (First Class with Dist.)</option>
+      <option value="7.5" {% if min_cgpa == '7.5' %}selected{% endif %}>CGPA &ge; 7.5 (First Class)</option>
+    </select>
+
+    <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+    {% if search_query or (selected_dept and selected_dept != 'All') or min_cgpa %}
+      <a href="{{ url_for('lecturer_dashboard') }}" class="btn btn-secondary btn-sm" style="color:#ef4444;">Clear</a>
+    {% endif %}
+  </form>
+
+  <div>
+    <span style="font-size:0.85rem; font-weight:700; color:var(--teal);">
+      Showing {{ students | length }} Student Record(s) in CSV
+    </span>
+  </div>
+</div>
+
+<!-- Student Records Table (from students.csv) -->
+<div class="card" style="padding:0; overflow:hidden;">
+  <div class="table-responsive">
+    <table class="data-table" id="searchableTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Roll Number</th>
+          <th>Student Name</th>
+          <th>Department</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>CGPA</th>
+          <th style="text-align: right;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <td><strong>#{{ s.student_id }}</strong></td>
+          <td><strong>{{ s.roll_number }}</strong></td>
+          <td>
+            <div style="font-weight: 700; color: var(--navy-dark);">{{ s.name }}</div>
+          </td>
+          <td><span class="badge badge-navy">{{ s.department }}</span></td>
+          <td>{{ s.email }}</td>
+          <td>{{ s.phone }}</td>
+          <td>
+            <strong style="font-size:1rem; color: {% if s.cgpa | float >= 9.0 %}var(--teal){% elif s.cgpa | float >= 8.0 %}var(--navy-primary){% else %}#b45309{% endif %};">
+              {{ s.cgpa }}
+            </strong>
+          </td>
+          <td style="text-align: right; white-space: nowrap;">
+            <a href="{{ url_for('view_student_profile', student_id=s.student_id) }}" class="btn btn-secondary btn-sm" title="View Full Student Profile">
+              👁️ Profile
+            </a>
+            <button type="button" class="btn btn-secondary btn-sm" onclick='editStudent({{ s | tojson | safe }})' title="Edit Student">
+              ✏️ Edit
+            </button>
+            <form action="{{ url_for('delete_student', student_id=s.student_id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Delete student {{ s.name }} ({{ s.roll_number }}) from students.csv and remove all their records?');">
+              <button type="submit" class="btn btn-danger btn-sm" title="Delete Student Record">
+                🗑️
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" style="text-align:center; padding:30px; color:#94a3b8;">
+            No student records found matching the criteria.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal: Add Student -->
+<div class="modal-overlay" id="addStudentModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 style="margin: 0; font-size: 1.15rem; color: var(--navy-dark);">+ Add New Student Record</h3>
+      <button type="button" onclick="closeModal('addStudentModal')" style="background:none;border:none;font-size:1.3rem;cursor:pointer;">×</button>
+    </div>
+    <form action="{{ url_for('add_student') }}" method="POST">
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="addRoll">Roll Number *</label>
+            <input type="text" id="addRoll" name="roll_number" class="form-control" placeholder="e.g. 290" required>
+          </div>
+          <div class="form-group">
+            <label for="addName">Full Name *</label>
+            <input type="text" id="addName" name="name" class="form-control" placeholder="e.g. Ananya Sharma" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="addDept">Department *</label>
+            <select id="addDept" name="department" class="form-control" required>
+              <option value="CSE">CSE</option>
+              <option value="ECE">ECE</option>
+              <option value="IT">IT</option>
+              <option value="EEE">EEE</option>
+              <option value="MECH">MECH</option>
+              <option value="CIVIL">CIVIL</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="addPhone">Phone</label>
+            <input type="text" id="addPhone" name="phone" class="form-control" placeholder="9876543210">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="addEmail">Email Address</label>
+          <input type="email" id="addEmail" name="email" class="form-control" placeholder="student@college.edu">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('addStudentModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save to students.csv</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Edit Student -->
+<div class="modal-overlay" id="editStudentModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 style="margin: 0; font-size: 1.15rem; color: var(--navy-dark);">✏️ Edit Student Information</h3>
+      <button type="button" onclick="closeModal('editStudentModal')" style="background:none;border:none;font-size:1.3rem;cursor:pointer;">×</button>
+    </div>
+    <form action="{{ url_for('edit_student') }}" method="POST">
+      <input type="hidden" id="editStudentId" name="student_id">
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editRoll">Roll Number (Permanent)</label>
+            <input type="text" id="editRoll" class="form-control" readonly style="background:var(--bg-light);">
+          </div>
+          <div class="form-group">
+            <label for="editName">Full Name *</label>
+            <input type="text" id="editName" name="name" class="form-control" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editDept">Department *</label>
+            <select id="editDept" name="department" class="form-control" required>
+              <option value="CSE">CSE</option>
+              <option value="ECE">ECE</option>
+              <option value="IT">IT</option>
+              <option value="EEE">EEE</option>
+              <option value="MECH">MECH</option>
+              <option value="CIVIL">CIVIL</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editPhone">Phone</label>
+            <input type="text" id="editPhone" name="phone" class="form-control">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="editEmail">Email Address</label>
+          <input type="email" id="editEmail" name="email" class="form-control">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('editStudentModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Update in students.csv</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

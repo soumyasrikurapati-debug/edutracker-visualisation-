@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}EduTracker - CSV-Based Student Academic System{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <nav class="navbar">
+    <a href="{{ url_for('index') }}" class="nav-brand">
+      <div class="brand-badge">🎓</div>
+      <div class="brand-text">
+        <h1>EduTracker</h1>
+        <span>CSV Academic & DVP System</span>
+      </div>
+    </a>
+
+    <div class="nav-links">
+      {% if session.get('role') == 'lecturer' %}
+        <a href="{{ url_for('lecturer_dashboard') }}" class="nav-link {% if active_page == 'lecturer_dashboard' %}active{% endif %}">Dashboard</a>
+        <a href="{{ url_for('academics') }}" class="nav-link {% if active_page == 'academics' %}active{% endif %}">Academics</a>
+        <a href="{{ url_for('skills') }}" class="nav-link {% if active_page == 'skills' %}active{% endif %}">Skills</a>
+        <a href="{{ url_for('projects') }}" class="nav-link {% if active_page == 'projects' %}active{% endif %}">Projects</a>
+        <a href="{{ url_for('achievements') }}" class="nav-link {% if active_page == 'achievements' %}active{% endif %}">Achievements</a>
+        <a href="{{ url_for('analytics') }}" class="nav-link {% if active_page == 'analytics' %}active{% endif %}">Analytics</a>
+      {% elif session.get('role') == 'student' %}
+        <a href="{{ url_for('student_dashboard') }}" class="nav-link {% if active_page == 'student_dashboard' %}active{% endif %}">Dashboard</a>
+        <a href="{{ url_for('student_profile') }}" class="nav-link {% if active_page == 'student_profile' %}active{% endif %}">My Profile</a>
+        <a href="{{ url_for('academics') }}" class="nav-link {% if active_page == 'academics' %}active{% endif %}">Academics</a>
+        <a href="{{ url_for('skills') }}" class="nav-link {% if active_page == 'skills' %}active{% endif %}">Skills</a>
+        <a href="{{ url_for('projects') }}" class="nav-link {% if active_page == 'projects' %}active{% endif %}">Projects</a>
+        <a href="{{ url_for('achievements') }}" class="nav-link {% if active_page == 'achievements' %}active{% endif %}">Achievements</a>
+        <a href="{{ url_for('analytics') }}" class="nav-link {% if active_page == 'analytics' %}active{% endif %}">Analytics</a>
+      {% else %}
+        <a href="{{ url_for('index') }}" class="nav-link {% if active_page == 'index' %}active{% endif %}">Home</a>
+        <a href="{{ url_for('analytics') }}" class="nav-link {% if active_page == 'analytics' %}active{% endif %}">📊 Analytics</a>
+        <a href="{{ url_for('student_login') }}" class="nav-link">Student Login</a>
+        <a href="{{ url_for('lecturer_login') }}" class="nav-link btn-primary" style="color:#fff;">Lecturer Login</a>
+      {% endif %}
+
+      {% if session.get('user') %}
+      <div class="nav-user">
+        <span class="badge {% if session.get('role') == 'lecturer' %}badge-navy{% else %}badge-teal{% endif %}">
+          {{ session.get('user') }} ({{ session.get('role') | title }})
+        </span>
+        <a href="{{ url_for('logout') }}" class="btn btn-secondary btn-sm" style="background:rgba(255,255,255,0.1);color:#fff;border:none;">Logout</a>
+      </div>
+      {% endif %}
+    </div>
+  </nav>
+
+  <!-- Main Content Container -->
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert {% if category == 'error' %}alert-error{% elif category == 'success' %}alert-success{% else %}alert-info{% endif %}">
+            <span>{{ message }}</span>
+            <button type="button" onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;font-weight:bold;font-size:1.1rem;color:inherit;">×</button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div><strong>EduTracker CSV System</strong> · Permanent CSV File Storage (`data/*.csv`) · Python Flask · Pandas & Matplotlib</div>
+    <div style="margin-top:4px;font-size:0.75rem;color:#94a3b8;">Single Source of Truth: <code>data/students.csv</code>, <code>academics.csv</code>, <code>skills.csv</code>, <code>projects.csv</code>, <code>achievements.csv</code></div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

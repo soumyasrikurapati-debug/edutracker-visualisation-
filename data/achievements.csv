@@ -1,0 +1,8 @@
+achievement_id,student_id,achievement_name,category,description,date
+1,1,First Prize in Smart College Hackathon,Hackathon,Awarded 1st place among 40 participating teams,2026-03-15
+2,1,Python Data Science Specialization,Certificate,Completed online professional certification with honours,2026-02-10
+3,1,Best Academic Performance Award,Award,Recognized for highest department CGPA in Semester 4,2026-05-20
+4,2,National Coding Competition Finalist,Competition,Ranked in top 5% nationally,2026-04-12
+5,3,Web Dev Workshop Presenter,Workshop,Conducted a peer-learning workshop on modern CSS & JS,2026-01-22
+6,6,Cyber Defense Challenge 2nd Place,Competition,Secured 2nd rank in inter-college capture the flag,2026-03-30
+7,1,Best Paper Award 2026,Award,Published in IEEE Student Conference,2026-05-10

@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Academic Performance - EduTracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">📚 Academic Performance & Transcript Management</div>
+    <div class="page-subtitle">Semester-wise subject marks, internal/external evaluations, SGPA, CGPA & attendance (academics.csv)</div>
+  </div>
+  {% if session.get('role') == 'lecturer' %}
+  <div>
+    <button type="button" class="btn btn-primary" onclick="openModal('addAcademicModal')">
+      + Add Subject Marks
+    </button>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Calculation Method Explanation Box -->
+<div class="card" style="background: var(--bg-light); border: 1px dashed var(--border-color); margin-bottom: 24px;">
+  <div style="font-size: 0.95rem; font-weight: 700; color: var(--navy-dark); margin-bottom: 6px;">
+    📐 Documented CGPA Calculation Methodology (System Algorithm):
+  </div>
+  <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;">
+    • <strong>Total Marks:</strong> <code>Total = Internal (Max 30) + External (Max 70)</code> (Max 100)<br>
+    • <strong>Semester SGPA:</strong> Calculated on a 10-point scale: <code>SGPA = Total Marks / 10.0</code><br>
+    • <strong>Cumulative CGPA:</strong> The arithmetic mean of all course SGPAs across all semesters: 
+      <code>CGPA = (Sum of all Subject SGPAs) / (Total Courses Count)</code><br>
+    • <strong>Automatic Sync:</strong> Whenever marks are added, updated, or removed, the student's CGPA in <code>students.csv</code> is instantly recalculated and persisted.
+  </div>
+</div>
+
+<!-- Academics Table -->
+<div class="card" style="padding: 0; overflow: hidden;">
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Semester</th>
+          <th>Subject Name</th>
+          <th>Internal (/30)</th>
+          <th>External (/70)</th>
+          <th>Total (/100)</th>
+          <th>SGPA</th>
+          <th>Attendance</th>
+          {% if session.get('role') == 'lecturer' %}
+          <th style="text-align: right;">Action</th>
+          {% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in academics %}
+        <tr>
+          <td>
+            <strong>{{ a.student_name }}</strong>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">Roll: {{ a.student_roll }}</div>
+          </td>
+          <td><strong>Semester {{ a.semester }}</strong></td>
+          <td>{{ a.subject }}</td>
+          <td>{{ a.internal_marks }}</td>
+          <td>{{ a.external_marks }}</td>
+          <td><strong>{{ a.total_marks }}</strong></td>
+          <td><span class="badge badge-teal">{{ a.sgpa }}</span></td>
+          <td>
+            <span class="badge {% if a.attendance | float >= 85 %}badge-success{% elif a.attendance | float >= 75 %}badge-teal{% else %}badge-danger{% endif %}">
+              {{ a.attendance }}%
+            </span>
+          </td>
+          {% if session.get('role') == 'lecturer' %}
+          <td style="text-align: right;">
+            <form action="{{ url_for('delete_academic', academic_id=a.academic_id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Delete this course mark record from academics.csv?');">
+              <button type="submit" class="btn btn-danger btn-sm" title="Delete Course Record">
+                🗑️ Delete
+              </button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="9" style="text-align: center; padding: 30px; color: #94a3b8;">
+            No academic records found in academics.csv.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal: Add Academic Record -->
+{% if session.get('role') == 'lecturer' %}
+<div class="modal-overlay" id="addAcademicModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 style="margin: 0; font-size: 1.15rem; color: var(--navy-dark);">+ Add Subject Marks Record</h3>
+      <button type="button" onclick="closeModal('addAcademicModal')" style="background:none;border:none;font-size:1.3rem;cursor:pointer;">×</button>
+    </div>
+    <form action="{{ url_for('add_academic') }}" method="POST">
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="selectStudent">Select Student *</label>
+          <select id="selectStudent" name="student_id" class="form-control" required>
+            {% for s in students %}
+            <option value="{{ s.student_id }}">{{ s.name }} ({{ s.roll_number }} - {{ s.department }})</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="selectSem">Semester *</label>
+            <select id="selectSem" name="semester" class="form-control" required>
+              {% for i in range(1, 9) %}
+              <option value="{{ i }}">Semester {{ i }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="inputSubject">Subject Name *</label>
+            <input type="text" id="inputSubject" name="subject" class="form-control" placeholder="e.g. Python Programming" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="inputInternal">Internal Marks (Max 30) *</label>
+            <input type="number" id="inputInternal" name="internal_marks" class="form-control" placeholder="0 - 30" min="0" max="30" step="0.5" required>
+          </div>
+          <div class="form-group">
+            <label for="inputExternal">External Marks (Max 70) *</label>
+            <input type="number" id="inputExternal" name="external_marks" class="form-control" placeholder="0 - 70" min="0" max="70" step="0.5" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="inputAttendance">Attendance % *</label>
+          <input type="number" id="inputAttendance" name="attendance" class="form-control" placeholder="e.g. 92.5" min="0" max="100" step="0.5" required>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('addAcademicModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save to academics.csv</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

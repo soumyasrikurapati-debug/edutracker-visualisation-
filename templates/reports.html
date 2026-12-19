@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - EduTracker DVP System{% endblock %}
+
+{% block page_title %}
+  <span>📄 Academic Analytics & Statistical Reports (Pandas)</span>
+{% endblock %}
+
+{% block topbar_actions %}
+  <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="6 9 6 2 18 2 18 9"></polyline>
+      <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+      <rect x="6" y="14" width="12" height="8"></rect>
+    </svg>
+    Print / Save Report
+  </button>
+  <a href="{{ url_for('export_csv') }}" class="btn btn-primary btn-sm">Export Data to CSV</a>
+{% endblock %}
+
+{% block content %}
+<!-- Report Header Banner -->
+<div class="card" style="background: var(--gradient-brand); color: #ffffff; border: none; margin-bottom: 24px;">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+    <div>
+      <h2 style="font-size: 1.35rem; font-weight: 800; margin-bottom: 4px;">Executive Student Academic Performance Report</h2>
+      <p style="font-size: 0.88rem; opacity: 0.9; margin: 0;">Comprehensive statistical processing and descriptive analytics computed via Python Pandas</p>
+    </div>
+    <div style="text-align: right; font-size: 0.82rem; opacity: 0.95;">
+      <div>Generated: {{ generated_time }}</div>
+      <div>Source: SQLite <code>edutracker.db</code></div>
+    </div>
+  </div>
+</div>
+
+<!-- Statistical Summary Table (Pandas describe()) -->
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">📐 Descriptive Statistics Matrix (Pandas .describe())</div>
+      <div class="card-subtitle">Central tendencies, variance, and quartile distribution for Marks and Attendance</div>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Metric Name</th>
+          <th>Total Count</th>
+          <th>Mean (Average)</th>
+          <th>Std Deviation</th>
+          <th>Minimum (Min)</th>
+          <th>25th Percentile (Q1)</th>
+          <th>50th Percentile (Median)</th>
+          <th>75th Percentile (Q3)</th>
+          <th>Maximum (Max)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>🎯 Academic Marks</strong></td>
+          <td>{{ report.marks_stats['count'] | int }}</td>
+          <td><strong style="color: var(--primary);">{{ report.marks_stats['mean'] }}</strong></td>
+          <td>{{ report.marks_stats['std'] }}</td>
+          <td>{{ report.marks_stats['min'] }}</td>
+          <td>{{ report.marks_stats['25%'] }}</td>
+          <td>{{ report.marks_stats['50%'] }}</td>
+          <td>{{ report.marks_stats['75%'] }}</td>
+          <td><strong style="color: var(--success);">{{ report.marks_stats['max'] }}</strong></td>
+        </tr>
+        <tr>
+          <td><strong>📅 Attendance %</strong></td>
+          <td>{{ report.attendance_stats['count'] | int }}</td>
+          <td><strong style="color: var(--primary);">{{ report.attendance_stats['mean'] }}%</strong></td>
+          <td>{{ report.attendance_stats['std'] }}</td>
+          <td>{{ report.attendance_stats['min'] }}%</td>
+          <td>{{ report.attendance_stats['25%'] }}%</td>
+          <td>{{ report.attendance_stats['50%'] }}%</td>
+          <td>{{ report.attendance_stats['75%'] }}%</td>
+          <td><strong style="color: var(--success);">{{ report.attendance_stats['max'] }}%</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 2-Column Grid: Subject Breakdown & Department Breakdown -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+  <!-- Subject-wise Performance Summary -->
+  <div class="card" style="margin-bottom: 0;">
+    <div class="card-header">
+      <div>
+        <div class="card-title">📚 Subject-wise Performance Analysis</div>
+        <div class="card-subtitle">Aggregated average marks and attendance per subject</div>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Subject</th>
+            <th>Students</th>
+            <th>Avg Marks</th>
+            <th>Range (Min - Max)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in subject_summary %}
+          <tr>
+            <td><strong>{{ s.subject }}</strong></td>
+            <td>{{ s.student_count }}</td>
+            <td><strong style="color: var(--primary);">{{ s.avg_marks }}</strong></td>
+            <td>{{ s.min_marks }} - {{ s.max_marks }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Department Breakdown -->
+  <div class="card" style="margin-bottom: 0;">
+    <div class="card-header">
+      <div>
+        <div class="card-title">🏫 Departmental Comparison</div>
+        <div class="card-subtitle">Department metrics aggregated by Pandas</div>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Department</th>
+            <th>Students</th>
+            <th>Avg Marks</th>
+            <th>Avg Attendance</th>
+            <th>Completed Assignments</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in report.department_summary %}
+          <tr>
+            <td><span class="badge badge-grade-a">{{ d.dept }}</span></td>
+            <td>{{ d.students }}</td>
+            <td><strong>{{ d.avg_marks }}</strong></td>
+            <td>{{ d.avg_att }}%</td>
+            <td><span class="badge badge-status-completed">{{ d.completed_assignments }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Grade Distribution & Attendance Alerts Grid -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+  <!-- Grade Distribution -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">🎯 Grade Distribution Matrix</div>
+        <div class="card-subtitle">Student count and representation per grade tier</div>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+      {% for g in report.grade_distribution %}
+      <div style="flex: 1; min-width: 90px; text-align: center; padding: 14px; background: #f8fafc; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+        <div style="font-size: 1.4rem; font-weight: 800; color: var(--primary);">{{ g.grade }}</div>
+        <div style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin-top: 2px;">{{ g.count }}</div>
+        <div style="font-size: 0.75rem; color: var(--text-muted);">student{{ 's' if g.count != 1 else '' }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Attendance Alerts (<75%) -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">⚠️ Attendance Shortage Alerts (&lt; 75%)</div>
+        <div class="card-subtitle">Students flagged for institutional counseling & follow-up</div>
+      </div>
+    </div>
+
+    {% if report.attendance_alerts %}
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Roll No</th>
+            <th>Student Name</th>
+            <th>Dept</th>
+            <th>Attendance</th>
+            <th>Current Marks</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in report.attendance_alerts %}
+          <tr>
+            <td><strong>{{ a.roll }}</strong></td>
+            <td>{{ a.name }}</td>
+            <td>{{ a.dept }}</td>
+            <td><span class="badge badge-att-low">{{ a.attendance }}%</span></td>
+            <td>{{ a.marks }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div style="padding: 20px; text-align: center; color: var(--success); font-weight: 600;">
+      ✓ All students meet the minimum 75% attendance criterion!
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+Student ID,Student Name,Department,Semester,Email,Subject,Marks,Grade,Attendance %,Assignment Status
+273,P.Nisha,CSE,1,,Python Programming,76,B,75,Pending
+275,T. Poojitha,CSE,4,275@college.edu,Python Programming,91,A+,92,Completed
+276,G. Nandini,CSE,4,276@college.edu,Web Technologies,85,A,88,In Progress
+277,K. Soumya Sri,CSE,4,277@college.edu,Machine Learning,97,A+,95,Completed
+278,A. Ravi,ECE,4,278@college.edu,Embedded Systems,77,B,81,In Progress
+279,B. Meena,ECE,4,279@college.edu,Signal Processing,83,A,86,Completed
+280,C. Kiran,IT,4,280@college.edu,Cloud Computing,88,A,90,Completed
+281,D. Sneha,IT,4,281@college.edu,Database Systems,81,A,84,In Progress
+282,E. Arjun,EEE,4,282@college.edu,Power Systems,72,B,76,Pending
+283,F. Lavanya,EEE,4,283@college.edu,Control Systems,86,A,89,Completed
+284,G. Harsha,MECH,4,284@college.edu,Thermodynamics,78,B,80,Completed
+285,H. Divya,CIVIL,4,285@college.edu,Structural Analysis,83,A,87,In Progress
+286,I. Mohan,CSE,4,286@college.edu,Data Structures,74,B,72,Pending
+287,ujwalal,CSE,3,282@college.edu,Python Programming,75,B,75,Pending

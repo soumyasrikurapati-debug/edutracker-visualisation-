@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - EduTracker DVP System{% endblock %}
+
+{% block page_title %}
+  <span>📊 Academic Analytics Dashboard</span>
+{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{{ url_for('export_csv') }}" class="btn btn-secondary btn-sm">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+      <polyline points="7 10 12 15 17 10"></polyline>
+      <line x1="12" y1="15" x2="12" y2="3"></line>
+    </svg>
+    Export CSV
+  </a>
+  <a href="{{ url_for('export_json') }}" class="btn btn-primary btn-sm">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="16 18 22 12 16 6"></polyline>
+      <polyline points="8 6 2 12 8 18"></polyline>
+    </svg>
+    Download JSON
+  </a>
+{% endblock %}
+
+{% block content %}
+<!-- KPI Stat Cards -->
+<div class="kpi-grid">
+  <!-- 1. Total Students -->
+  <div class="kpi-card">
+    <div class="kpi-icon-box icon-indigo">👥</div>
+    <div class="kpi-content">
+      <span class="kpi-title">Total Students</span>
+      <span class="kpi-value">{{ kpis.total_students }}</span>
+      <span class="kpi-hint">Enrolled academic records</span>
+    </div>
+  </div>
+
+  <!-- 2. Average Marks -->
+  <div class="kpi-card">
+    <div class="kpi-icon-box icon-purple">🎯</div>
+    <div class="kpi-content">
+      <span class="kpi-title">Average Marks</span>
+      <span class="kpi-value">{{ kpis.average_marks }}</span>
+      <span class="kpi-hint">Lowest: {{ kpis.lowest_marks }} | Max: 100</span>
+    </div>
+  </div>
+
+  <!-- 3. Highest Marks -->
+  <div class="kpi-card">
+    <div class="kpi-icon-box icon-blue">🏆</div>
+    <div class="kpi-content">
+      <span class="kpi-title">Highest Marks</span>
+      <span class="kpi-value">{{ kpis.highest_marks }}</span>
+      <span class="kpi-hint">Top performance score</span>
+    </div>
+  </div>
+
+  <!-- 4. Average Attendance -->
+  <div class="kpi-card">
+    <div class="kpi-icon-box icon-emerald">📅</div>
+    <div class="kpi-content">
+      <span class="kpi-title">Average Attendance</span>
+      <span class="kpi-value">{{ kpis.average_attendance }}%</span>
+      <span class="kpi-hint">Batch average attendance</span>
+    </div>
+  </div>
+
+  <!-- 5. Completed Assignments -->
+  <div class="kpi-card">
+    <div class="kpi-icon-box icon-amber">📝</div>
+    <div class="kpi-content">
+      <span class="kpi-title">Completed Assignments</span>
+      <span class="kpi-value">{{ kpis.completed_assignments }}</span>
+      <span class="kpi-hint">{{ kpis.completion_rate }}% completion rate</span>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Visuals & Performance Row -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 22px; margin-bottom: 24px;">
+  <!-- Summary Chart 1: Marks Distribution -->
+  <div class="card" style="margin-bottom:0;">
+    <div class="card-header">
+      <div>
+        <div class="card-title">📈 Academic Performance Trends</div>
+        <div class="card-subtitle">Semester-wise average SGPA progress (Pandas & Matplotlib)</div>
+      </div>
+      <a href="{{ url_for('visualizations_page') }}" class="btn btn-secondary btn-sm">Full Visuals →</a>
+    </div>
+    <div class="viz-image-container" style="min-height: 250px;">
+      <img src="{{ trend_chart_b64 }}" alt="Academic Performance Trends" class="viz-image">
+    </div>
+  </div>
+
+  <!-- Summary Chart 2: Attendance Overview -->
+  <div class="card" style="margin-bottom:0;">
+    <div class="card-header">
+      <div>
+        <div class="card-title">🍩 Attendance Distribution</div>
+        <div class="card-subtitle">Tier-wise breakdown of student attendance</div>
+      </div>
+      <a href="{{ url_for('visualizations_page') }}" class="btn btn-secondary btn-sm">Full Visuals →</a>
+    </div>
+    <div class="viz-image-container" style="min-height: 250px;">
+      <img src="{{ att_pie_b64 }}" alt="Attendance Distribution" class="viz-image">
+    </div>
+  </div>
+</div>
+
+<!-- Leaderboard & Recent Student Records -->
+<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 22px; margin-bottom: 24px;">
+  <!-- Top 5 Leaderboard -->
+  <div class="card" style="margin-bottom:0;">
+    <div class="card-header">
+      <div>
+        <div class="card-title">🌟 Top 5 Students</div>
+        <div class="card-subtitle">Highest marks in database</div>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      {% for s in top_students %}
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #f8fafc; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span style="width: 26px; height: 26px; border-radius: 50%; background: var(--gradient-brand); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: bold;">
+            {{ loop.index }}
+          </span>
+          <div>
+            <div style="font-size: 0.88rem; font-weight: 700; color: var(--text-primary);">{{ s.name }}</div>
+            <div style="font-size: 0.74rem; color: var(--text-muted);">{{ s.roll }} · {{ s.subject }}</div>
+          </div>
+        </div>
+        <div style="text-align: right;">
+          <div style="font-size: 0.95rem; font-weight: 800; color: var(--primary);">{{ s.marks }}</div>
+          <span class="badge badge-grade-aplus">{{ s.grade }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Recent Student Records Overview -->
+  <div class="card" style="margin-bottom:0;">
+    <div class="card-header">
+      <div>
+        <div class="card-title">👥 Student Records Overview</div>
+        <div class="card-subtitle">Latest academic database records (SQLite)</div>
+      </div>
+      <a href="{{ url_for('students_page') }}" class="btn btn-secondary btn-sm">View All ({{ kpis.total_students }}) →</a>
+    </div>
+
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Subject</th>
+            <th>Marks</th>
+            <th>Grade</th>
+            <th>Attendance</th>
+            <th>Assignment</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in recent_students %}
+          <tr>
+            <td><strong>{{ s.roll }}</strong></td>
+            <td>{{ s.name }}</td>
+            <td>{{ s.subject }}</td>
+            <td><strong>{{ s.marks }}</strong></td>
+            <td>
+              <span class="badge {% if s.grade in ['A+', 'A'] %}badge-grade-aplus{% elif s.grade == 'B' %}badge-grade-b{% elif s.grade == 'C' %}badge-grade-c{% else %}badge-grade-f{% endif %}">
+                {{ s.grade }}
+              </span>
+            </td>
+            <td>
+              <span class="badge {% if s.attendance >= 85 %}badge-att-high{% elif s.attendance >= 75 %}badge-att-mid{% else %}badge-att-low{% endif %}">
+                {{ s.attendance }}%
+              </span>
+            </td>
+            <td>
+              <span class="badge {% if s.assignment_status == 'Completed' %}badge-status-completed{% elif s.assignment_status == 'In Progress' %}badge-status-progress{% else %}badge-status-pending{% endif %}">
+                {{ s.assignment_status }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

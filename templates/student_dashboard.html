@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard - {{ student.name }}{% endblock %}
+
+{% block content %}
+<!-- Student Welcome Banner -->
+<div class="page-header">
+  <div>
+    <div class="page-title">Welcome back, {{ student.name }}! 👋</div>
+    <div class="page-subtitle">Roll Number: <strong>{{ student.roll_number }}</strong> · Department: <strong>{{ student.department }}</strong> · Email: {{ student.email }}</div>
+  </div>
+  <div>
+    <a href="{{ url_for('student_profile') }}" class="btn btn-primary btn-sm">View Full Profile →</a>
+  </div>
+</div>
+
+<!-- Personal Academic KPIs -->
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-icon icon-teal">🎯</div>
+    <div>
+      <div class="kpi-label">Cumulative CGPA</div>
+      <div class="kpi-value" style="color: var(--teal);">{{ student.cgpa }}</div>
+      <div class="kpi-sub">Scale of 10.0</div>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon icon-navy">📈</div>
+    <div>
+      <div class="kpi-label">Latest Semester SGPA</div>
+      <div class="kpi-value" style="color: var(--navy-primary);">
+        {{ academics[-1].sgpa if academics else student.cgpa }}
+      </div>
+      <div class="kpi-sub">Semester {{ academics[-1].semester if academics else 1 }}</div>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon icon-amber">📅</div>
+    <div>
+      <div class="kpi-label">Average Attendance</div>
+      <div class="kpi-value" style="color: #d97706;">{{ avg_attendance }}%</div>
+      <div class="kpi-sub">Across all courses</div>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon icon-slate">🏆</div>
+    <div>
+      <div class="kpi-label">Achievements & Projects</div>
+      <div class="kpi-value">{{ achievements | length }} / {{ projects | length }}</div>
+      <div class="kpi-sub">Recorded in CSV</div>
+    </div>
+  </div>
+</div>
+
+<!-- 2-Column: Academic Performance & Progress Chart -->
+<div style="display: grid; grid-template-columns: 3fr 2fr; gap: 24px; margin-bottom: 24px;">
+  <!-- Semester-wise Academic Records Table -->
+  <div class="card" style="margin-bottom:0;">
+    <div class="card-header">
+      <div class="card-title">📚 My Academic Performance (academics.csv)</div>
+      <a href="{{ url_for('academics') }}" class="btn btn-secondary btn-sm">All Records →</a>
+    </div>
+
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Sem</th>
+            <th>Subject</th>
+            <th>Internal</th>
+            <th>External</th>
+            <th>Total</th>
+            <th>SGPA</th>
+            <th>Attendance</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in academics %}
+          <tr>
+            <td><strong>Sem {{ a.semester }}</strong></td>
+            <td>{{ a.subject }}</td>
+            <td>{{ a.internal_marks }}/30</td>
+            <td>{{ a.external_marks }}/70</td>
+            <td><strong>{{ a.total_marks }}/100</strong></td>
+            <td><span class="badge badge-teal">{{ a.sgpa }}</span></td>
+            <td>
+              <span class="badge {% if a.attendance | float >= 85 %}badge-success{% elif a.attendance | float >= 75 %}badge-teal{% else %}badge-danger{% endif %}">
+                {{ a.attendance }}%
+              </span>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="7" style="text-align:center;color:#94a3b8;padding:20px;">No academic marks recorded in academics.csv yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Progress Chart Preview -->
+  <div class="card" style="margin-bottom:0;">
+    <div class="card-header">
+      <div class="card-title">📈 Batch SGPA Trajectory</div>
+      <a href="{{ url_for('analytics') }}" class="btn btn-secondary btn-sm">Full Analytics →</a>
+    </div>
+    <div class="viz-img-box" style="min-height: 240px;">
+      <img src="{{ trend_chart_b64 }}" alt="Semester SGPA Trend">
+    </div>
+  </div>
+</div>
+
+<!-- 2-Column: Skills & Projects -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+  <!-- Technical Skills with Progress Bars -->
+  <div class="card" style="margin-bottom:0;">
+    <div class="card-header">
+      <div class="card-title">💡 My Technical Skills (skills.csv)</div>
+      <a href="{{ url_for('skills') }}" class="btn btn-secondary btn-sm">Manage →</a>
+    </div>
+
+    {% if skills %}
+    <div style="display: flex; flex-direction: column; gap: 14px;">
+      {% for s in skills %}
+      <div>
+        <div style="display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 600;">
+          <span>{{ s.skill_name }}</span>
+          <span style="color: var(--teal);">{{ s.proficiency_level }}%</span>
+        </div>
+        <div class="progress-container">
+          <div class="progress-bar" style="width: {{ s.proficiency_level }}%;"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div style="color: var(--text-muted); font-size: 0.88rem;">No skills registered in skills.csv yet.</div>
+    {% endif %}
+  </div>
+
+  <!-- Projects & Achievements -->
+  <div class="card" style="margin-bottom:0;">
+    <div class="card-header">
+      <div class="card-title">💻 Projects & Achievements</div>
+      <div style="display:flex;gap:6px;">
+        <a href="{{ url_for('projects') }}" class="btn btn-secondary btn-sm">Projects</a>
+        <a href="{{ url_for('achievements') }}" class="btn btn-secondary btn-sm">Achievements</a>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      {% for p in projects %}
+      <div style="padding: 12px; background: var(--bg-light); border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+          <strong style="color: var(--navy-dark);">{{ p.project_name }}</strong>
+          <span class="badge {% if p.status == 'Completed' %}badge-success{% else %}badge-warning{% endif %}">{{ p.status }}</span>
+        </div>
+        <div style="font-size: 0.8rem; color: var(--text-muted);">{{ p.description }}</div>
+        <div style="font-size: 0.75rem; color: var(--teal); margin-top: 4px;">Tech: {{ p.technologies }}</div>
+      </div>
+      {% else %}
+      <div style="color: var(--text-muted); font-size: 0.88rem;">No projects recorded in projects.csv yet.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

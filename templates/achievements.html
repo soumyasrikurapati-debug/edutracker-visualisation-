@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Achievements & Honors - EduTracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">🏆 Student Achievements & Honors</div>
+    <div class="page-subtitle">Hackathons, awards, paper publications, certifications & competitions (achievements.csv)</div>
+  </div>
+  {% if session.get('role') == 'lecturer' %}
+  <div>
+    <button type="button" class="btn btn-primary" onclick="openModal('addAchModal')">
+      + Add Achievement
+    </button>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Achievements Grid -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+  {% for a in achievements %}
+  <div class="card" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between;">
+    <div>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <span class="badge badge-teal">{{ a.category }}</span>
+        <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted);">
+          {{ a.date }}
+        </span>
+      </div>
+
+      <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--navy-dark); margin-bottom: 8px;">
+        {{ a.achievement_name }}
+      </h3>
+
+      <div style="font-size: 0.82rem; font-weight: 700; color: var(--teal); margin-bottom: 8px;">
+        Awarded to: {{ a.student_name }} ({{ a.student_roll }})
+      </div>
+
+      <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">
+        {{ a.description }}
+      </p>
+    </div>
+
+    {% if session.get('role') == 'lecturer' %}
+    <div style="border-top: 1px solid var(--border-color); padding-top: 12px; margin-top: 12px; text-align: right;">
+      <form action="{{ url_for('delete_achievement', achievement_id=a.achievement_id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Delete this achievement record from achievements.csv?');">
+        <button type="submit" class="btn btn-danger btn-sm" title="Delete Achievement">
+          🗑️ Delete
+        </button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="card" style="grid-column: 1/-1; text-align: center; padding: 40px; color: #94a3b8;">
+    No achievements recorded in achievements.csv yet.
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Modal: Add Achievement -->
+{% if session.get('role') == 'lecturer' %}
+<div class="modal-overlay" id="addAchModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 style="margin: 0; font-size: 1.15rem; color: var(--navy-dark);">+ Add Student Achievement</h3>
+      <button type="button" onclick="closeModal('addAchModal')" style="background:none;border:none;font-size:1.3rem;cursor:pointer;">×</button>
+    </div>
+    <form action="{{ url_for('add_achievement') }}" method="POST">
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="achStudent">Select Student *</label>
+          <select id="achStudent" name="student_id" class="form-control" required>
+            {% for st in students %}
+            <option value="{{ st.student_id }}">{{ st.name }} ({{ st.roll_number }} - {{ st.department }})</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="achName">Achievement / Award Title *</label>
+          <input type="text" id="achName" name="achievement_name" class="form-control" placeholder="e.g. Winner of Smart India Hackathon" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="achCategory">Category *</label>
+            <select id="achCategory" name="category" class="form-control" required>
+              <option value="Hackathon">Hackathon</option>
+              <option value="Certificate">Certificate</option>
+              <option value="Award">Award</option>
+              <option value="Competition">Competition</option>
+              <option value="Workshop">Workshop</option>
+              <option value="Publication">Publication</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="achDate">Date *</label>
+            <input type="date" id="achDate" name="date" class="form-control" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="achDesc">Description *</label>
+          <textarea id="achDesc" name="description" class="form-control" rows="3" placeholder="Details about this achievement..." required></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('addAchModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save to achievements.csv</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

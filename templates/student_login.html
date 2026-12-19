@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Student Login - EduTracker{% endblock %}
+
+{% block content %}
+<div style="max-width: 440px; margin: 40px auto;">
+  <div class="card" style="box-shadow: var(--shadow-lg);">
+    <div style="text-align: center; margin-bottom: 24px;">
+      <div style="width: 56px; height: 56px; background: var(--teal-bg); color: var(--teal); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 26px; margin: 0 auto 12px;">
+        🎓
+      </div>
+      <h2 style="font-size: 1.4rem; font-weight: 800; color: var(--navy-dark); margin-bottom: 4px;">Student Portal Login</h2>
+      <p style="font-size: 0.85rem; color: var(--text-muted);">Access your academic profile, CGPA, and achievements</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('student_login') }}">
+      <div class="form-group">
+        <label for="rollInput">Student Roll Number</label>
+        <input type="text" id="rollInput" name="roll_number" class="form-control" placeholder="e.g. 277 or 275" required autofocus>
+      </div>
+
+      <div class="form-group">
+        <label for="passInput">Password</label>
+        <input type="password" id="passInput" name="password" class="form-control" placeholder="Enter password" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; margin-top: 10px;">
+        Sign In as Student →
+      </button>
+    </form>
+
+    <div style="margin-top: 24px; padding: 14px; background: var(--bg-light); border-radius: var(--radius-md); font-size: 0.82rem; border: 1px dashed var(--border-color);">
+      <strong>Demo Student Credentials:</strong>
+      <div style="margin-top: 4px;">• Roll: <code>277</code> (K. Soumya Sri) · Password: <code>student123</code></div>
+      <div>• Roll: <code>275</code> (T. Poojitha) · Password: <code>student123</code></div>
+    </div>
+
+    <div style="text-align: center; margin-top: 16px; font-size: 0.85rem;">
+      Are you a faculty member? <a href="{{ url_for('lecturer_login') }}" style="color: var(--teal); font-weight: 600; text-decoration: none;">Lecturer Login →</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+student_id,name,roll_number,department,email,phone,cgpa,password
+1,K. Soumya Sri,277,CSE,soumya@college.edu,9876543210,9.43,student123
+2,T. Poojitha,275,CSE,poojitha@college.edu,9876543211,9.1,student123
+3,G. Nandini,276,CSE,nandini@college.edu,9876543212,8.45,student123
+4,A. Ravi,278,ECE,ravi@college.edu,9876543213,7.7,student123
+5,B. Meena,279,ECE,meena@college.edu,9876543214,8.25,student123
+6,C. Kiran,280,IT,kiran@college.edu,9876543215,8.83,student123
+7,D. Sneha,281,IT,sneha@college.edu,9876543216,8.05,student123
+8,E. Arjun,282,EEE,arjun@college.edu,9876543217,7.23,student123
+9,F. Lavanya,283,EEE,lavanya@college.edu,9876543218,8.58,student123
+10,G. Harsha,284,MECH,harsha@college.edu,9876543219,7.75,student123
+11,H. Divya,285,CIVIL,divya@college.edu,9876543220,8.23,student123
+12,I. Mohan,286,CSE,mohan@college.edu,9876543221,7.35,student123
+13,ujwala,287,CSE,ujwala@gmail.com,916765428,7.7,student123
+14,Nishaa,288,CSE,nishaa@gcet,9.74E+11,9.2,student123
+15,sai,289,CSE,sai@gmail.com,8643278200,8.5,student123

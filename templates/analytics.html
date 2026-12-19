@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics Dashboard - EduTracker (Pandas & Matplotlib){% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">📊 Python Data Visualization Dashboard</div>
+    <div class="page-subtitle">8 dynamic visualizations generated directly from live CSV files via Pandas, Matplotlib & Seaborn</div>
+  </div>
+  <div style="display: flex; gap: 10px; align-items: center;">
+    <a href="{{ url_for('analytics') }}" class="btn btn-secondary btn-sm" title="Refresh Visualizations">
+      🔄 Refresh Charts
+    </a>
+  </div>
+</div>
+
+<!-- Architecture Badges Toolbar -->
+<div class="toolbar">
+  <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+    <span class="badge badge-teal">📁 Source of Truth: data/*.csv</span>
+    <span class="badge badge-navy">🐼 Processing: Pandas DataFrames</span>
+    <span class="badge badge-success">📈 Plotting: Matplotlib & Seaborn</span>
+    <span class="badge badge-warning">🔄 Auto-Updates on CSV Changes</span>
+  </div>
+  <div style="font-size: 0.85rem; color: var(--text-muted);">
+    Total Students in CSV: <strong>{{ total_students }}</strong>
+  </div>
+</div>
+
+<!-- 8 Visualizations Grid -->
+<div class="viz-grid">
+  <!-- 1. Student CGPA Bar Chart -->
+  <div class="viz-card">
+    <div class="viz-header">
+      <div class="viz-title">📊 1. Student CGPA Bar Chart</div>
+      <a href="{{ url_for('get_chart_image', chart_name='cgpa_bar') }}" target="_blank" class="btn btn-secondary btn-sm" download="cgpa_bar_chart.png">
+        Download PNG
+      </a>
+    </div>
+    <div class="viz-img-box">
+      <img src="{{ charts.cgpa_bar }}" alt="Student CGPA Bar Chart">
+    </div>
+    <div style="margin-top: 10px; font-size: 0.8rem; color: var(--text-muted); display:flex; justify-content:space-between;">
+      <span>Compares student CGPAs against class average threshold.</span>
+      <code>students.csv</code>
+    </div>
+  </div>
+
+  <!-- 2. Department-wise Student Distribution -->
+  <div class="viz-card">
+    <div class="viz-header">
+      <div class="viz-title">🍩 2. Department-wise Student Distribution</div>
+      <a href="{{ url_for('get_chart_image', chart_name='dept_dist') }}" target="_blank" class="btn btn-secondary btn-sm" download="dept_distribution.png">
+        Download PNG
+      </a>
+    </div>
+    <div class="viz-img-box">
+      <img src="{{ charts.dept_dist }}" alt="Department Distribution">
+    </div>
+    <div style="margin-top: 10px; font-size: 0.8rem; color: var(--text-muted); display:flex; justify-content:space-between;">
+      <span>Proportional student enrollment across academic engineering departments.</span>
+      <code>students.csv</code>
+    </div>
+  </div>
+
+  <!-- 3. CGPA Comparison Chart -->
+  <div class="viz-card">
+    <div class="viz-header">
+      <div class="viz-title">📉 3. CGPA Comparison Chart (KDE Density)</div>
+      <a href="{{ url_for('get_chart_image', chart_name='cgpa_comp') }}" target="_blank" class="btn btn-secondary btn-sm" download="cgpa_comparison.png">
+        Download PNG
+      </a>
+    </div>
+    <div class="viz-img-box">
+      <img src="{{ charts.cgpa_comp }}" alt="CGPA Comparison Chart">
+    </div>
+    <div style="margin-top: 10px; font-size: 0.8rem; color: var(--text-muted); display:flex; justify-content:space-between;">
+      <span>Frequency distribution and Kernel Density Estimation (KDE) curve.</span>
+      <code>students.csv</code>
+    </div>
+  </div>
+
+  <!-- 4. Semester-wise SGPA Comparison -->
+  <div class="viz-card">
+    <div class="viz-header">
+      <div class="viz-title">📈 4. Semester-wise SGPA Comparison (Line Graph)</div>
+      <a href="{{ url_for('get_chart_image', chart_name='sgpa_trend') }}" target="_blank" class="btn btn-secondary btn-sm" download="sgpa_trend.png">
+        Download PNG
+      </a>
+    </div>
+    <div class="viz-img-box">
+      <img src="{{ charts.sgpa_trend }}" alt="Semester SGPA Trend">
+    </div>
+    <div style="margin-top: 10px; font-size: 0.8rem; color: var(--text-muted); display:flex; justify-content:space-between;">
+      <span>Progression of average, highest and lowest SGPA across semesters.</span>
+      <code>academics.csv</code>
+    </div>
+  </div>
+
+  <!-- 5. Skills Distribution Chart -->
+  <div class="viz-card">
+    <div class="viz-header">
+      <div class="viz-title">💡 5. Skills Distribution Chart</div>
+      <a href="{{ url_for('get_chart_image', chart_name='skills_dist') }}" target="_blank" class="btn btn-secondary btn-sm" download="skills_distribution.png">
+        Download PNG
+      </a>
+    </div>
+    <div class="viz-img-box">
+      <img src="{{ charts.skills_dist }}" alt="Skills Distribution Chart">
+    </div>
+    <div style="margin-top: 10px; font-size: 0.8rem; color: var(--text-muted); display:flex; justify-content:space-between;">
+      <span>Frequency of core technologies mastered by students.</span>
+      <code>skills.csv</code>
+    </div>
+  </div>
+
+  <!-- 6. Projects Status Chart -->
+  <div class="viz-card">
+    <div class="viz-header">
+      <div class="viz-title">💻 6. Projects Status Breakdown</div>
+      <a href="{{ url_for('get_chart_image', chart_name='proj_status') }}" target="_blank" class="btn btn-secondary btn-sm" download="projects_status.png">
+        Download PNG
+      </a>
+    </div>
+    <div class="viz-img-box">
+      <img src="{{ charts.proj_status }}" alt="Projects Status Chart">
+    </div>
+    <div style="margin-top: 10px; font-size: 0.8rem; color: var(--text-muted); display:flex; justify-content:space-between;">
+      <span>Proportion of completed, in-progress, and planned projects.</span>
+      <code>projects.csv</code>
+    </div>
+  </div>
+
+  <!-- 7. Achievement Category Chart -->
+  <div class="viz-card">
+    <div class="viz-header">
+      <div class="viz-title">🏆 7. Achievement Category Chart</div>
+      <a href="{{ url_for('get_chart_image', chart_name='ach_cat') }}" target="_blank" class="btn btn-secondary btn-sm" download="achievement_categories.png">
+        Download PNG
+      </a>
+    </div>
+    <div class="viz-img-box">
+      <img src="{{ charts.ach_cat }}" alt="Achievement Category Chart">
+    </div>
+    <div style="margin-top: 10px; font-size: 0.8rem; color: var(--text-muted); display:flex; justify-content:space-between;">
+      <span>Honors classified by Hackathons, Awards, Certifications, etc.</span>
+      <code>achievements.csv</code>
+    </div>
+  </div>
+
+  <!-- 8. Top-Performing Students Chart -->
+  <div class="viz-card">
+    <div class="viz-header">
+      <div class="viz-title">🌟 8. Top-Performing Students Chart</div>
+      <a href="{{ url_for('get_chart_image', chart_name='top_perf') }}" target="_blank" class="btn btn-secondary btn-sm" download="top_performers.png">
+        Download PNG
+      </a>
+    </div>
+    <div class="viz-img-box">
+      <img src="{{ charts.top_perf }}" alt="Top Performing Students">
+    </div>
+    <div style="margin-top: 10px; font-size: 0.8rem; color: var(--text-muted); display:flex; justify-content:space-between;">
+      <span>Podium leaderboard ranking the highest CGPA students.</span>
+      <code>students.csv</code>
+    </div>
+  </div>
+</div>
+{% endblock %}

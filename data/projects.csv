@@ -1,0 +1,9 @@
+project_id,student_id,project_name,description,technologies,status
+1,1,EduTracker System,Academic tracking system using Python and Flask,"Python, Flask, CSV, Pandas, Matplotlib",Completed
+2,1,AI Medical Classifier,Healthcare diagnostic imaging using CNN,"Python, TensorFlow, Scikit-learn",Completed
+3,2,Online Library Portal,Digital book catalog and issue tracking,"Java, Spring Boot, MySQL",In Progress
+4,3,Student Attendance App,QR-code based digital attendance tracker,"React, Node.js, Express",Completed
+5,4,Smart Temperature Sensor,IoT embedded environment monitor,"Embedded C, Arduino, ESP8266",In Progress
+6,5,DSP Signal Filter,Audio noise filtering laboratory simulation,"Python, MATLAB, NumPy",Completed
+7,6,Cyber Vulnerability Scanner,Network endpoint security analysis tool,"Python, Nmap, WebSockets",Completed
+8,1,Autonomous Drone,AI drone navigation system,"Python, ROS, OpenCV",In Progress

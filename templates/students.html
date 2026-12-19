@@ -1,0 +1,314 @@
+{% extends "base.html" %}
+
+{% block title %}Student Records - EduTracker DVP System{% endblock %}
+
+{% block page_title %}
+  <span>👥 Student Academic Records</span>
+{% endblock %}
+
+{% block topbar_actions %}
+  {% if session.get('role') == 'lecturer' %}
+  <button type="button" class="btn btn-primary btn-sm" onclick="openModal('addStudentModal')">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <line x1="12" y1="5" x2="12" y2="19"></line>
+      <line x1="5" y1="12" x2="19" y2="12"></line>
+    </svg>
+    + Add Student
+  </button>
+  {% endif %}
+  <a href="{{ url_for('export_csv') }}" class="btn btn-secondary btn-sm">Export to CSV</a>
+{% endblock %}
+
+{% block content %}
+<!-- Search & Filter Toolbar -->
+<div class="toolbar">
+  <div class="toolbar-group">
+    <!-- Live Search -->
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="text" id="tableSearch" placeholder="Search by ID, Name, Subject, Dept...">
+    </div>
+
+    <!-- Department Filter -->
+    <select id="deptFilter" class="filter-select">
+      <option value="All">All Departments</option>
+      {% for d in depts %}
+      <option value="{{ d }}">{{ d }}</option>
+      {% endfor %}
+    </select>
+
+    <!-- Subject Filter -->
+    <select id="subjectFilter" class="filter-select">
+      <option value="All">All Subjects</option>
+      {% for s in subjects %}
+      <option value="{{ s }}">{{ s }}</option>
+      {% endfor %}
+    </select>
+
+    <!-- Status Filter -->
+    <select id="statusFilter" class="filter-select">
+      <option value="All">All Assignment Statuses</option>
+      <option value="Completed">Completed</option>
+      <option value="In Progress">In Progress</option>
+      <option value="Pending">Pending</option>
+    </select>
+  </div>
+
+  <div class="toolbar-group">
+    <span style="font-size: 0.82rem; color: var(--text-muted);">
+      💡 Click column headers to sort
+    </span>
+  </div>
+</div>
+
+<!-- Tabular Data Representation Card -->
+<div class="card" style="padding: 0; overflow: hidden;">
+  <!-- Table Dynamic Summary Bar (Requirement 1: Display total student count and average marks) -->
+  <div class="table-summary-bar">
+    <div>
+      <span>Total Students: </span>
+      <strong id="filteredCount" style="color: var(--primary); font-size: 1.05rem;">{{ total_students }}</strong>
+    </div>
+    <div>
+      <span>Average Marks: </span>
+      <strong id="filteredAvgMarks" style="color: var(--purple); font-size: 1.05rem;">{{ avg_marks }}</strong>
+    </div>
+  </div>
+
+  <!-- HTML Table -->
+  <div class="table-responsive">
+    <table class="data-table" id="studentsTable">
+      <thead>
+        <tr>
+          <th class="sortable" title="Click to sort by Student ID">
+            Student ID <span class="sort-icon">↕</span>
+          </th>
+          <th class="sortable" title="Click to sort by Name">
+            Student Name <span class="sort-icon">↕</span>
+          </th>
+          <th>Dept</th>
+          <th class="sortable" title="Click to sort by Subject">
+            Subject <span class="sort-icon">↕</span>
+          </th>
+          <th class="sortable" title="Click to sort by Marks">
+            Marks <span class="sort-icon">↕</span>
+          </th>
+          <th class="sortable" title="Click to sort by Grade">
+            Grade <span class="sort-icon">↕</span>
+          </th>
+          <th class="sortable" title="Click to sort by Attendance">
+            Attendance <span class="sort-icon">↕</span>
+          </th>
+          <th>Assignment Status</th>
+          {% if session.get('role') == 'lecturer' %}
+          <th style="text-align: right;">Actions</th>
+          {% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+        <tr data-dept="{{ s.dept }}" data-subject="{{ s.subject }}" data-status="{{ s.assignment_status }}" data-marks="{{ s.marks }}">
+          <td><strong>{{ s.roll }}</strong></td>
+          <td>
+            <div style="font-weight: 600; color: var(--text-primary);">{{ s.name }}</div>
+            <div style="font-size: 0.72rem; color: var(--text-muted);">{{ s.email }}</div>
+          </td>
+          <td><span class="badge badge-grade-b">{{ s.dept }}</span></td>
+          <td>{{ s.subject }}</td>
+          <td>
+            <strong style="color: var(--text-primary); font-size: 0.95rem;">{{ s.marks }}</strong>
+          </td>
+          <td>
+            <span class="badge {% if s.grade in ['A+', 'A'] %}badge-grade-aplus{% elif s.grade == 'B' %}badge-grade-b{% elif s.grade == 'C' %}badge-grade-c{% else %}badge-grade-f{% endif %}">
+              {{ s.grade }}
+            </span>
+          </td>
+          <td>
+            <span class="badge {% if s.attendance >= 85 %}badge-att-high{% elif s.attendance >= 75 %}badge-att-mid{% else %}badge-att-low{% endif %}">
+              {{ s.attendance }}%
+            </span>
+          </td>
+          <td>
+            <span class="badge {% if s.assignment_status == 'Completed' %}badge-status-completed{% elif s.assignment_status == 'In Progress' %}badge-status-progress{% else %}badge-status-pending{% endif %}">
+              {{ s.assignment_status }}
+            </span>
+          </td>
+          {% if session.get('role') == 'lecturer' %}
+          <td style="text-align: right; white-space: nowrap;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick='editStudent({{ s | tojson | safe }})' title="Edit Student">
+              ✏️ Edit
+            </button>
+            <form action="{{ url_for('delete_student_form', sid=s.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete student {{ s.name }} ({{ s.roll }})?');">
+              <button type="submit" class="btn btn-danger btn-sm" title="Delete Student">
+                🗑️
+              </button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Add Student Modal -->
+{% if session.get('role') == 'lecturer' %}
+<div class="modal-overlay" id="addStudentModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 style="margin: 0; font-size: 1.1rem; color: var(--text-primary);">+ Add New Student Record</h3>
+      <button type="button" onclick="closeModal('addStudentModal')" style="background:none;border:none;font-size:1.3rem;cursor:pointer;">×</button>
+    </div>
+    <form action="{{ url_for('add_student_form') }}" method="POST">
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="addRoll">Student ID / Roll No *</label>
+            <input type="text" id="addRoll" name="roll" class="form-control" placeholder="e.g. 295" required>
+          </div>
+          <div class="form-group">
+            <label for="addName">Student Name *</label>
+            <input type="text" id="addName" name="name" class="form-control" placeholder="e.g. John Doe" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="addDept">Department *</label>
+            <select id="addDept" name="dept" class="form-control" required>
+              <option value="CSE">CSE</option>
+              <option value="ECE">ECE</option>
+              <option value="IT">IT</option>
+              <option value="EEE">EEE</option>
+              <option value="MECH">MECH</option>
+              <option value="CIVIL">CIVIL</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="addSem">Semester</label>
+            <input type="number" id="addSem" name="sem" class="form-control" value="4" min="1" max="8">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="addSubject">Academic Subject *</label>
+          <input type="text" id="addSubject" name="subject" class="form-control" placeholder="e.g. Python Programming" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="addMarks">Marks (0-100) *</label>
+            <input type="number" id="addMarks" name="marks" class="form-control" placeholder="e.g. 88.5" min="0" max="100" step="0.5" required>
+          </div>
+          <div class="form-group">
+            <label for="addAttendance">Attendance % *</label>
+            <input type="number" id="addAttendance" name="attendance" class="form-control" placeholder="e.g. 91.0" min="0" max="100" step="0.5" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="addStatus">Assignment Status *</label>
+            <select id="addStatus" name="assignment_status" class="form-control" required>
+              <option value="Completed">Completed</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Pending">Pending</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="addEmail">Email (Optional)</label>
+            <input type="email" id="addEmail" name="email" class="form-control" placeholder="student@college.edu">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('addStudentModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Student</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Student Modal -->
+<div class="modal-overlay" id="editStudentModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 style="margin: 0; font-size: 1.1rem; color: var(--text-primary);">✏️ Edit Student Record</h3>
+      <button type="button" onclick="closeModal('editStudentModal')" style="background:none;border:none;font-size:1.3rem;cursor:pointer;">×</button>
+    </div>
+    <form action="{{ url_for('edit_student_form') }}" method="POST">
+      <input type="hidden" id="editStudentId" name="student_id">
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editRoll">Student ID / Roll No</label>
+            <input type="text" id="editRoll" name="roll" class="form-control" readonly style="background:#f1f5f9;">
+          </div>
+          <div class="form-group">
+            <label for="editName">Student Name *</label>
+            <input type="text" id="editName" name="name" class="form-control" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editDept">Department *</label>
+            <select id="editDept" name="dept" class="form-control" required>
+              <option value="CSE">CSE</option>
+              <option value="ECE">ECE</option>
+              <option value="IT">IT</option>
+              <option value="EEE">EEE</option>
+              <option value="MECH">MECH</option>
+              <option value="CIVIL">CIVIL</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editSem">Semester</label>
+            <input type="number" id="editSem" name="sem" class="form-control" min="1" max="8">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="editSubject">Academic Subject *</label>
+          <input type="text" id="editSubject" name="subject" class="form-control" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editMarks">Marks (0-100) *</label>
+            <input type="number" id="editMarks" name="marks" class="form-control" min="0" max="100" step="0.5" required>
+          </div>
+          <div class="form-group">
+            <label for="editAttendance">Attendance % *</label>
+            <input type="number" id="editAttendance" name="attendance" class="form-control" min="0" max="100" step="0.5" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editStatus">Assignment Status *</label>
+            <select id="editStatus" name="assignment_status" class="form-control" required>
+              <option value="Completed">Completed</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Pending">Pending</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editEmail">Email</label>
+            <input type="email" id="editEmail" name="email" class="form-control">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('editStudentModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Update Record</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

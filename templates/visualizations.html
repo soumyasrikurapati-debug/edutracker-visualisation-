@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}Data Visualization Dashboard - EduTracker DVP System{% endblock %}
+
+{% block page_title %}
+  <span>📊 Data Visualization Dashboard (Matplotlib & Seaborn)</span>
+{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{{ url_for('visualizations_page') }}" class="btn btn-secondary btn-sm" title="Refresh all visualizations">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="23 4 23 10 17 10"></polyline>
+      <polyline points="1 20 1 14 7 14"></polyline>
+      <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+    </svg>
+    Refresh Charts
+  </a>
+{% endblock %}
+
+{% block content %}
+<!-- Filter Controls -->
+<div class="toolbar">
+  <div class="toolbar-group">
+    <form method="GET" action="{{ url_for('visualizations_page') }}" style="display: flex; gap: 10px; align-items: center;">
+      <label for="deptSelect" style="font-size: 0.88rem; font-weight: 600; color: var(--text-secondary);">Department Filter:</label>
+      <select id="deptSelect" name="dept" class="filter-select" onchange="this.form.submit()">
+        <option value="All" {% if selected_dept == 'All' %}selected{% endif %}>All Departments (All {{ total_students }} Students)</option>
+        {% for d in depts %}
+        <option value="{{ d }}" {% if selected_dept == d %}selected{% endif %}>Department: {{ d }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+  <div class="toolbar-group">
+    <span class="badge badge-grade-a">Backend: Matplotlib & Seaborn</span>
+    <span class="badge badge-grade-b">Database: SQLite Live Feed</span>
+    <span class="badge badge-grade-aplus">Processing: Pandas DataFrames</span>
+  </div>
+</div>
+
+<!-- 6 Visualizations Grid -->
+<div class="viz-grid">
+  <!-- 1. Bar Chart: Compare Student Marks -->
+  <div class="viz-card">
+    <div class="viz-header">
+      <div class="viz-title">
+        <span>📊 1. Bar Chart: Compare Student Marks</span>
+      </div>
+      <a href="{{ url_for('get_chart_image', chart_name='marks_bar', dept=selected_dept) }}" target="_blank" class="btn btn-secondary btn-sm" download="marks_bar_chart.png">
+        Download PNG
+      </a>
+    </div>
+    <div class="viz-image-container">
+      <img src="{{ charts.bar_chart }}" alt="Compare Student Marks" class="viz-image">
+    </div>
+    <div class="viz-footer">
+      <span>Compares individual student marks against the class average threshold.</span>
+      <span class="badge badge-grade-a">Bar Plot</span>
+    </div>
+  </div>
+
+  <!-- 2. Pie Chart: Present Attendance Percentage -->
+  <div class="viz-card">
+    <div class="viz-header">
+      <div class="viz-title">
+        <span>🍩 2. Pie Chart: Present Attendance Percentage</span>
+      </div>
+      <a href="{{ url_for('get_chart_image', chart_name='attendance_pie', dept=selected_dept) }}" target="_blank" class="btn btn-secondary btn-sm" download="attendance_pie_chart.png">
+        Download PNG
+      </a>
+    </div>
+    <div class="viz-image-container">
+      <img src="{{ charts.pie_chart }}" alt="Attendance Distribution" class="viz-image">
+    </div>
+    <div class="viz-footer">
+      <span>Proportional distribution across attendance categories (&ge;90%, 80-89%, 75-79%, &lt;75%).</span>
+      <span class="badge badge-att-high">Donut Chart</span>
+    </div>
+  </div>
+
+  <!-- 3. Line Graph: Academic Performance Trends -->
+  <div class="viz-card">
+    <div class="viz-header">
+      <div class="viz-title">
+        <span>📈 3. Line Graph: Academic Performance Trends</span>
+      </div>
+      <a href="{{ url_for('get_chart_image', chart_name='performance_trend') }}" target="_blank" class="btn btn-secondary btn-sm" download="performance_trend_line.png">
+        Download PNG
+      </a>
+    </div>
+    <div class="viz-image-container">
+      <img src="{{ charts.line_graph }}" alt="Academic Performance Trends" class="viz-image">
+    </div>
+    <div class="viz-footer">
+      <span>Progression of average, highest and lowest SGPA across consecutive semesters.</span>
+      <span class="badge badge-grade-a">Line Plot</span>
+    </div>
+  </div>
+
+  <!-- 4. Histogram: Distribution of Student Marks -->
+  <div class="viz-card">
+    <div class="viz-header">
+      <div class="viz-title">
+        <span>📉 4. Histogram: Distribution of Student Marks</span>
+      </div>
+      <a href="{{ url_for('get_chart_image', chart_name='marks_hist', dept=selected_dept) }}" target="_blank" class="btn btn-secondary btn-sm" download="marks_distribution_histogram.png">
+        Download PNG
+      </a>
+    </div>
+    <div class="viz-image-container">
+      <img src="{{ charts.histogram }}" alt="Distribution of Student Marks" class="viz-image">
+    </div>
+    <div class="viz-footer">
+      <span>Seaborn frequency histogram with Kernel Density Estimation (KDE), Mean and Median lines.</span>
+      <span class="badge badge-grade-b">Histogram & KDE</span>
+    </div>
+  </div>
+
+  <!-- 5. Subject-wise Comparison Chart -->
+  <div class="viz-card">
+    <div class="viz-header">
+      <div class="viz-title">
+        <span>📚 5. Subject-wise Comparison Chart</span>
+      </div>
+      <a href="{{ url_for('get_chart_image', chart_name='subject_comp', dept=selected_dept) }}" target="_blank" class="btn btn-secondary btn-sm" download="subject_comparison_chart.png">
+        Download PNG
+      </a>
+    </div>
+    <div class="viz-image-container">
+      <img src="{{ charts.subject_chart }}" alt="Subject-wise Comparison Chart" class="viz-image">
+    </div>
+    <div class="viz-footer">
+      <span>Compares average academic marks scored across distinct engineering subjects.</span>
+      <span class="badge badge-grade-a">Comparative Bar</span>
+    </div>
+  </div>
+
+  <!-- 6. Top 5 Students Chart -->
+  <div class="viz-card">
+    <div class="viz-header">
+      <div class="viz-title">
+        <span>🏆 6. Top 5 Students Chart</span>
+      </div>
+      <a href="{{ url_for('get_chart_image', chart_name='top_5', dept=selected_dept) }}" target="_blank" class="btn btn-secondary btn-sm" download="top_5_students_chart.png">
+        Download PNG
+      </a>
+    </div>
+    <div class="viz-image-container">
+      <img src="{{ charts.top5_chart }}" alt="Top 5 Performing Students" class="viz-image">
+    </div>
+    <div class="viz-footer">
+      <span>Executive horizontal leaderboard ranking the highest-scoring students.</span>
+      <span class="badge badge-grade-aplus">Leaderboard</span>
+    </div>
+  </div>
+</div>
+{% endblock %}
